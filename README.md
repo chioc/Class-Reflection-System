@@ -2,6 +2,41 @@
 
 Googleフォーム＋スプレッドシート＋Google Apps Script（GAS）で運用する授業振り返りシステムです。
 
+## ファイル構成
+
+GASでは、すべての `.gs` ファイルが1つのプログラムとしてつながって動きます（ファイルの並び順は関係ありません）。
+直したい機能のファイルだけを開けば済むよう、機能ごとに分けています。
+
+| ファイル | 内容 | GASエディタから実行する関数／トリガー |
+|---|---|---|
+| `Config.gs` | 回答シート名・列の並び（`COL`）・クラス一覧などの定数 | |
+| `Common.gs` | スプレッドシートの読み込み、日付・クラス・氏名の変換など共通の処理 | |
+| `Security.gs` | ログイン・先生の判定、デプロイ／フォーム設定の確認、安全な書き込み | `checkSecuritySettings` / `fixFormEmailCollection` |
+| `Roster.gs` | 名簿（任意） | `setupRosterSheet` |
+| `Cache.gs` | 表示の高速化（キャッシュ） | `setupFastLoading` / `stopFastLoading` / `clearAllCaches`（トリガー：`onSheetEditForCache` / `onSheetChangeForCache`） |
+| `OpenAI.gs` | OpenAI API の呼び出し | |
+| `PromptSafety.gs` | AIへの入力・出力の安全対策（プロンプトインジェクション対策など） | |
+| `WebApp.gs` | 画面の表示（`doGet`）、個人の記録・クラスの広場の読み込み | |
+| `FormSubmit.gs` | フォーム送信時の処理、提出回数の上限 | トリガー：`onFormSubmit` |
+| `Prompts.gs` | AIへの指示文（従来のAIコーチ・先生コメント素案・クラス分析） | |
+| `TeacherTools.gs` | 教師用の一括処理（クラス分析・素案作成・再生成） | |
+| `Theme.gs` | 単元テーマの推定と「単元テーマ」シート | |
+| `Glossary.gs` | 用語集 | `setupGlossarySheet` |
+| `AiCoach.gs` | 新しいAIコーチの指示文と応答の解析 | |
+| `Experiments.gs` | モデル比較・フェーズ1の試行 | `runModelComparison` / `runPhase1Trial` |
+| `Phase2.gs` | 遅延生成（約5分後にまとめてAIコーチを生成） | `setupPhase2` / `stopPhase2` / `processAllPendingNow` / `showPhase2Status`（トリガー：`processPendingComments`） |
+| `TeacherReview.gs` | 赤ペン確認 | |
+| `index.html` | 画面（生徒・先生共通） | |
+
+### GASエディタへの反映手順（以前の1つの `Code.gs` から移すとき）
+1. 念のため、今のプロジェクトを「コピーを作成」でバックアップする
+2. エディタ左の「ファイル」の「＋」→「スクリプト」で、上の表の `.gs` ファイルを同じ名前で作り（`.gs` は自動で付きます）、それぞれ中身を貼り付ける
+3. **古い `Code.gs` を削除する**（残すと同じ名前の関数が2つずつになり、正しく動きません）
+4. `index.html` は変更していないので、そのままで構いません
+5. 「デプロイ」→「デプロイを管理」→ 編集（鉛筆）→ バージョン「新バージョン」→「デプロイ」で、Webアプリに反映する
+
+関数の名前は変えていないので、トリガー（`onFormSubmit`・`processPendingComments`・`onSheetEditForCache`・`onSheetChangeForCache`）とスクリプトプロパティは、設定し直す必要はありません。
+
 ## セキュリティ上の必須設定
 
 | 対象 | 設定 |
